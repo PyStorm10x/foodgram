@@ -1,7 +1,6 @@
 """Сервисные функции приложения recipes."""
 
 from django.db.models import F, Sum
-
 from recipes.models import AmountIngredient
 
 

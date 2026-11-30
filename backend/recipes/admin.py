@@ -3,8 +3,8 @@
 from django.contrib import admin
 from django.db.models import Count
 
-from .models import (Tag, Ingredient, Recipe, AmountIngredient,
-                     Favorite, ShoppingCart)
+from .models import (AmountIngredient, Favorite, Ingredient, Recipe,
+                     ShoppingCart, Tag)
 
 
 @admin.register(Tag)

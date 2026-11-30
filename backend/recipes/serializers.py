@@ -1,17 +1,10 @@
 """Сериализаторы приложения recipes."""
 
-from rest_framework import serializers
-
-from recipes.models import (
-    AmountIngredient,
-    Favorite,
-    Ingredient,
-    Recipe,
-    ShoppingCart,
-    Tag,
-)
+from recipes.models import (AmountIngredient, Favorite, Ingredient, Recipe,
+                            ShoppingCart, Tag)
 from recipes.utils import Base64ImageField
 from recipes.validators import validate_no_duplicates
+from rest_framework import serializers
 from users.serializers import CustomUserSerializer
 
 

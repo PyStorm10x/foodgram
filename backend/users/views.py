@@ -7,14 +7,11 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from users.models import Subscription
+from users.serializers import (CustomUserSerializer, SetAvatarSerializer,
+                               UserWithRecipesSerializer)
 
 from foodgram.pagination import CustomPageNumberPagination
-from users.models import Subscription
-from users.serializers import (
-    CustomUserSerializer,
-    SetAvatarSerializer,
-    UserWithRecipesSerializer,
-)
 
 CustomUser = get_user_model()
 

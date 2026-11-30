@@ -1,28 +1,17 @@
 """Представления приложения recipes: теги, ингредиенты, рецепты."""
 
 from django.http import HttpResponse
+from recipes.filters import filter_recipes
+from recipes.models import Favorite, Ingredient, Recipe, ShoppingCart, Tag
+from recipes.permissions import IsAuthorAdminOrReadOnly
+from recipes.serializers import (IngredientSerializer, RecipeCreateSerializer,
+                                 RecipeSerializer, RecipeShortSerializer,
+                                 TagSerializer)
+from recipes.services import build_shopping_cart
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-
-from recipes.filters import filter_recipes
-from recipes.models import (
-    Favorite,
-    Ingredient,
-    Recipe,
-    ShoppingCart,
-    Tag,
-)
-from recipes.permissions import IsAuthorAdminOrReadOnly
-from recipes.serializers import (
-    IngredientSerializer,
-    RecipeCreateSerializer,
-    RecipeSerializer,
-    RecipeShortSerializer,
-    TagSerializer,
-)
-from recipes.services import build_shopping_cart
 
 
 class TagViewSet(viewsets.ReadOnlyModelViewSet):
