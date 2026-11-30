@@ -1,0 +1,42 @@
+volumes:
+  pg_data:
+  static:
+  media:
+
+services:
+  db:
+    image: postgres:13.10
+    env_file: .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: always
+
+  backend:
+    image: pystorm10x/foodgram_backend
+    env_file: .env
+    volumes:
+      - static:/app/static
+      - media:/app/media
+      - ./data:/data
+    depends_on:
+      - db
+    restart: always
+
+  frontend:
+    image: pystorm10x/foodgram_frontend
+    command: sh -c "cp -r /app/build/. /static/ && cp -r /app/build/static/. /static/ && rm -rf /static/static"
+    volumes:
+      - static:/static
+    restart: on-failure
+
+  gateway:
+    image: pystorm10x/foodgram_gateway
+    volumes:
+      - static:/static
+      - media:/media
+    ports:
+      - 127.0.0.1:7000:80
+    depends_on:
+      - backend
+      - frontend
+    restart: always

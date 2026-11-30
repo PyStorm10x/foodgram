@@ -1,6 +1,7 @@
 """Административная панель приложения recipes."""
 
 from django.contrib import admin
+from django.db.models import Count
 
 from .models import (Tag, Ingredient, Recipe, AmountIngredient,
                      Favorite, ShoppingCart)
@@ -12,6 +13,7 @@ class TagAdmin(admin.ModelAdmin):
 
     list_display = ('name', 'slug')
     search_fields = ('name',)
+    empty_value_display = '-пусто-'
 
 
 @admin.register(Ingredient)
@@ -21,6 +23,7 @@ class IngredientAdmin(admin.ModelAdmin):
     list_display = ('name', 'measurement_unit')
     search_fields = ('name',)
     list_filter = ('measurement_unit',)
+    empty_value_display = '-пусто-'
 
 
 class AmountIngredientInline(admin.TabularInline):
@@ -38,11 +41,17 @@ class RecipeAdmin(admin.ModelAdmin):
     search_fields = ('name', 'author__username', 'author__email')
     list_filter = ('tags',)
     inlines = (AmountIngredientInline,)
+    empty_value_display = '-пусто-'
+
+    def get_queryset(self, request):
+        """Аннотирует рецепты числом добавлений в избранное."""
+        return super().get_queryset(request).annotate(
+            _favorites_count=Count('favorited_by'))
 
     @admin.display(description='В избранном (раз)')
     def favorites_count(self, obj):
-        """Считает, у скольких пользователей рецепт в избранном."""
-        return obj.favorited_by.count()
+        """Возвращает число добавлений рецепта в избранное."""
+        return obj._favorites_count
 
 
 @admin.register(Favorite)
@@ -52,3 +61,4 @@ class FavoriteAdmin(admin.ModelAdmin):
 
     list_display = ('user', 'recipe')
     search_fields = ('user__username', 'recipe__name')
+    empty_value_display = '-пусто-'
