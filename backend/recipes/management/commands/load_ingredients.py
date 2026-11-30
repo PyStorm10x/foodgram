@@ -25,7 +25,8 @@ class Command(BaseCommand):
             raise CommandError(
                 f'Не найдено ни ingredients.json, ни ingredients.csv в {
                     data_dir
-                }')
+                }'
+            )
 
         created, updated = self.save(ingredients)
         self.stdout.write(self.style.SUCCESS(
