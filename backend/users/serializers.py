@@ -3,9 +3,10 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from djoser.serializers import UserCreateSerializer
+from rest_framework import serializers
+
 from recipes.models import Recipe
 from recipes.utils import Base64ImageField
-from rest_framework import serializers
 
 CustomUser = get_user_model()
 

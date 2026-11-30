@@ -1,7 +1,6 @@
 """Сериализаторы приложения recipes."""
 
 from rest_framework import serializers
-from users.serializers import CustomUserSerializer
 
 from recipes.models import (
     AmountIngredient,
@@ -13,6 +12,7 @@ from recipes.models import (
 )
 from recipes.utils import Base64ImageField
 from recipes.validators import validate_no_duplicates
+from users.serializers import CustomUserSerializer
 
 
 class RecipeShortSerializer(serializers.ModelSerializer):
