@@ -53,7 +53,8 @@ class CustomUserViewSet(UserViewSet):
         if request.method == 'PUT':
             serializer = SetAvatarSerializer(
                 user, data=request.data,
-            context={'request': request})
+                context={'request': request}
+            )
             serializer.is_valid(raise_exception=True)
             serializer.save()
             return Response(serializer.data)
