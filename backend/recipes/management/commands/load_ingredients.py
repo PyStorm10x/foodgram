@@ -23,9 +23,8 @@ class Command(BaseCommand):
             ingredients = self.read_csv(csv_path)
         else:
             raise CommandError(
-                f'Не найдено ни ingredients.json, ни ingredients.csv в {
-                    data_dir
-                }'
+                'Не найдено ни ingredients.json, ни ingredients.csv '
+                f'в {data_dir}'
             )
 
         created, updated = self.save(ingredients)
