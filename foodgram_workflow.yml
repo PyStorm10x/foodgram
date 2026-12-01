@@ -105,7 +105,6 @@ jobs:
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_KEY }}
           source: "infra/docker-compose.production.yml"
-          strip_components: 1
           target: "foodgram"
 
       - name: Executing remote ssh commands to deploy
