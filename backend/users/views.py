@@ -9,11 +9,10 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from foodgram.pagination import CustomPageNumberPagination
 from users.models import Subscription
 from users.serializers import (CustomUserSerializer, SetAvatarSerializer,
                                UserWithRecipesSerializer)
-
-from foodgram.pagination import CustomPageNumberPagination
 
 CustomUser = get_user_model()
 
