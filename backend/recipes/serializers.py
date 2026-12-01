@@ -1,10 +1,11 @@
 """Сериализаторы приложения recipes."""
 
+from rest_framework import serializers
+
 from recipes.models import (AmountIngredient, Favorite, Ingredient, Recipe,
                             ShoppingCart, Tag)
 from recipes.utils import Base64ImageField
 from recipes.validators import validate_no_duplicates
-from rest_framework import serializers
 from users.serializers import CustomUserSerializer
 
 
@@ -32,12 +33,27 @@ class IngredientSerializer(serializers.ModelSerializer):
         fields = ('id', 'name', 'measurement_unit')
 
 
+class RecipeIngredientSerializer(serializers.ModelSerializer):
+    """Вложенный вывод состава рецепта: ингредиент и количество."""
+
+    id = serializers.IntegerField(source='ingredient.id')
+    name = serializers.CharField(source='ingredient.name')
+    measurement_unit = serializers.CharField(
+        source='ingredient.measurement_unit')
+    amount = serializers.IntegerField()
+
+    class Meta:
+        model = AmountIngredient
+        fields = ('id', 'name', 'measurement_unit', 'amount')
+
+
 class RecipeSerializer(serializers.ModelSerializer):
     """Чтение рецепта."""
 
     tags = TagSerializer(many=True, read_only=True)
     author = CustomUserSerializer(read_only=True)
-    ingredients = serializers.SerializerMethodField()
+    ingredients = RecipeIngredientSerializer(
+        many=True, source='recipe_ingredients')
     is_favorited = serializers.SerializerMethodField()
     is_in_shopping_cart = serializers.SerializerMethodField()
     image = Base64ImageField()
@@ -47,20 +63,6 @@ class RecipeSerializer(serializers.ModelSerializer):
         fields = ('id', 'tags', 'author', 'ingredients', 'name',
                   'image', 'text', 'cooking_time',
                   'is_favorited', 'is_in_shopping_cart')
-
-    def get_ingredients(self, obj):
-        """Возвращает состав рецепта списком «ингредиент — количество»."""
-        return [
-            {
-                'id': ing['ingredient_id'],
-                'name': ing['ingredient__name'],
-                'measurement_unit': ing['ingredient__measurement_unit'],
-                'amount': ing['amount'],
-            }
-            for ing in obj.recipe_ingredients.values(
-                'ingredient_id', 'ingredient__name',
-                'ingredient__measurement_unit', 'amount')
-        ]
 
     def _is_related(self, obj, model):
         """Проверяет, есть ли связь текущего пользователя с рецептом."""
@@ -98,9 +100,6 @@ class RecipeCreateSerializer(RecipeSerializer):
     ingredients = IngredientAmountSerializer(many=True, allow_empty=False)
     cooking_time = serializers.IntegerField(min_value=1)
 
-    class Meta(RecipeSerializer.Meta):
-        pass
-
     def to_representation(self, instance):
         """Возвращает ответ в том же формате, что и при чтении рецепта."""
         return RecipeSerializer(instance, context=self.context).data
@@ -134,12 +133,10 @@ class RecipeCreateSerializer(RecipeSerializer):
 
     def update(self, instance, validated_data):
         """Обновляет рецепт: полностью заменяет теги и состав ингредиентов."""
-        tags = validated_data.pop('tags', None)
-        ingredients = validated_data.pop('ingredients', None)
+        tags = validated_data.pop('tags')
+        ingredients = validated_data.pop('ingredients')
         instance = super().update(instance, validated_data)
-        if tags is not None:
-            instance.tags.set(tags)
-        if ingredients is not None:
-            instance.recipe_ingredients.all().delete()
-            self._save_ingredients(instance, ingredients)
+        instance.tags.set(tags)
+        instance.recipe_ingredients.all().delete()
+        self._save_ingredients(instance, ingredients)
         return instance

@@ -5,8 +5,10 @@ from django.shortcuts import get_object_or_404
 from djoser.views import UserViewSet
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+
 from users.models import Subscription
 from users.serializers import (CustomUserSerializer, SetAvatarSerializer,
                                UserWithRecipesSerializer)
@@ -35,11 +37,11 @@ class CustomUserViewSet(UserViewSet):
         """Передает в сериализатор лимит рецептов из query-параметра."""
         context = super().get_serializer_context()
         recipes_limit = self.request.query_params.get('recipes_limit')
-        if recipes_limit:
-            try:
-                context['recipes_limit'] = int(recipes_limit)
-            except ValueError:
-                pass
+        if recipes_limit is not None:
+            if not recipes_limit.isdigit():
+                raise ValidationError(
+                    {'recipes_limit': 'Должно быть целым числом'})
+            context['recipes_limit'] = int(recipes_limit)
         return context
 
     @action(detail=False, methods=['put', 'delete'],

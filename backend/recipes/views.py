@@ -1,6 +1,11 @@
 """Представления приложения recipes: теги, ингредиенты, рецепты."""
 
 from django.http import HttpResponse
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+
 from recipes.filters import filter_recipes
 from recipes.models import Favorite, Ingredient, Recipe, ShoppingCart, Tag
 from recipes.permissions import IsAuthorAdminOrReadOnly
@@ -8,10 +13,6 @@ from recipes.serializers import (IngredientSerializer, RecipeCreateSerializer,
                                  RecipeSerializer, RecipeShortSerializer,
                                  TagSerializer)
 from recipes.services import build_shopping_cart
-from rest_framework import status, viewsets
-from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
 
 
 class TagViewSet(viewsets.ReadOnlyModelViewSet):
@@ -25,13 +26,12 @@ class TagViewSet(viewsets.ReadOnlyModelViewSet):
 class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
     """Ингредиенты: только чтение, без пагинации."""
 
-    queryset = Ingredient.objects.all()
     serializer_class = IngredientSerializer
     pagination_class = None
 
     def get_queryset(self):
         """Фильтрует ингредиенты по началу названия (query-параметр name)."""
-        queryset = super().get_queryset()
+        queryset = Ingredient.objects.all()
         name = self.request.query_params.get('name')
         if name:
             queryset = queryset.filter(name__istartswith=name)
@@ -41,7 +41,6 @@ class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
 class RecipeViewSet(viewsets.ModelViewSet):
     """Рецепты: CRUD, избранное, корзина, список покупок и короткая ссылка."""
 
-    queryset = Recipe.objects.all()
     serializer_class = RecipeSerializer
     permission_classes = (IsAuthorAdminOrReadOnly,)
 
