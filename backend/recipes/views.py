@@ -1,6 +1,8 @@
 """Представления приложения recipes: теги, ингредиенты, рецепты."""
 
 from django.http import HttpResponse
+from django.shortcuts import redirect
+from django.views.generic import View
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -133,3 +135,10 @@ class RecipeViewSet(viewsets.ModelViewSet):
         return Response(
             {'short-link': request.build_absolute_uri(
                 f'/s/{recipe.id}/')})
+
+
+class RecipeShortLinkView(View):
+    """Перенаправляет короткую ссылку на страницу рецепта."""
+
+    def get(self, request, recipe_id):
+        return redirect(f'/recipes/{recipe_id}/')

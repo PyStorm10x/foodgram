@@ -95,6 +95,7 @@ class IngredientAmountSerializer(serializers.ModelSerializer):
 class RecipeCreateSerializer(RecipeSerializer):
     """Запись рецепта: теги и ингредиенты приходят как id."""
 
+    image = Base64ImageField(required=False, allow_null=True)
     tags = serializers.PrimaryKeyRelatedField(
         many=True, allow_empty=False, queryset=Tag.objects.all())
     ingredients = IngredientAmountSerializer(many=True, allow_empty=False)
@@ -131,8 +132,18 @@ class RecipeCreateSerializer(RecipeSerializer):
         self._save_ingredients(recipe, ingredients)
         return recipe
 
+    def validate(self, attrs):
+        """Картинка обязательна только при создании рецепта."""
+        if self.instance is None and not attrs.get('image'):
+            raise serializers.ValidationError(
+                {'image': 'Загрузите изображение рецепта.'})
+        return super().validate(attrs)
+
     def update(self, instance, validated_data):
-        """Обновляет рецепт: полностью заменяет теги и состав ингредиентов."""
+        """Обновляет рецепт, сохраняя прежнюю картинку, если новой нету."""
+        image = validated_data.pop('image', serializers.empty)
+        if image is not serializers.empty and image is not None:
+            instance.image = image
         tags = validated_data.pop('tags')
         ingredients = validated_data.pop('ingredients')
         instance = super().update(instance, validated_data)
