@@ -141,4 +141,4 @@ class RecipeShortLinkView(View):
     """Перенаправляет короткую ссылку на страницу рецепта."""
 
     def get(self, request, recipe_id):
-        return redirect(f'/recipes/{recipe_id}/')
+        return redirect(f'/recipes/{recipe_id}')
