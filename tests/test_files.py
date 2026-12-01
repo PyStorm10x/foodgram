@@ -165,7 +165,7 @@ def test_docker_compose_prod_file_exists(base_dir: Path,
     запуска проекта и не использует инструкцию `build`: продакшен-конфиг
     должен работать только с готовыми образами из Docker Hub.
     """
-    path_to_file = base_dir / docker_compose_prod_file_name
+    path_to_file = base_dir / 'infra' / docker_compose_prod_file_name
     assert path_to_file.is_file(), (
         f'Убедитесь, что корневая директория проекта содержит файл '
         f'`{docker_compose_prod_file_name}`.'
