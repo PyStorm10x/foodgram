@@ -12,6 +12,13 @@ from pathlib import Path
 import requests
 
 
+def test_short_link_redirects_without_trailing_slash(client, recipe):
+    """Проверка на битую ссылку, лишний слэш по типу /recipes/14//edit."""
+    response = client.get(f'/s/{recipe.id}/')
+    assert response.status_code == 302
+    assert response['Location'] == f'/recipes/{recipe.id}'
+
+
 def _get_validated_link(
         deploy_file_info: tuple[Path, str],
         deploy_info_file_content: dict[str, str],
