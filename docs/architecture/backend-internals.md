@@ -33,7 +33,7 @@ backend/
     ├── utils.py         # Base64ImageField
     ├── urls.py          # /api/recipes/, /api/tags/, /api/ingredients/
     ├── admin.py
-    └── management/commands/  # load_ingredients, load_tags
+    └── management/commands/  # load_tags, load_ingredients, load_recipes
 ```
 
 ## 1. Модели — фундамент
@@ -383,7 +383,7 @@ class CustomPageNumberPagination(PageNumberPagination):
 
 ## 8. Управляющие команды — загрузка справочников
 
-Django-команды запускаются через `manage.py`. В проекте их две.
+Django-команды запускаются через `manage.py`. В проекте их три.
 
 [`load_tags`](../../backend/recipes/management/commands/load_tags.py) создаёт
 базовые теги:
@@ -395,14 +395,24 @@ for tag_data in TAGS:
 
 [`load_ingredients`](../../backend/recipes/management/commands/load_ingredients.py)
 читает `data/ingredients.json` (или `.csv`) и наполняет справочник.
-`get_or_create` делает команду **идемпотентной** — можно запускать повторно
-без создания дублей.
+
+[`load_recipes`](../../backend/recipes/management/commands/load_recipes.py)
+создаёт ~20 демонстрационных рецептов для тестирования. Картинки
+**генерируются на лету** библиотекой Pillow (градиент + название блюда),
+поэтому они не защищены авторским правом и не требуют доступа к сети.
+Команда создаёт демо-пользователя `demo` и умеет пересоздавать данные
+флагом `--clear`.
+
+Во всех командах используется `get_or_create`, что делает их
+**идемпотентными** — можно запускать повторно без создания дублей.
 
 Запуск:
 
 ```bash
 python manage.py load_tags
 python manage.py load_ingredients
+python manage.py load_recipes            # демо-рецепты для тестирования
+python manage.py load_recipes --clear    # пересоздать демо-рецепты
 ```
 
 ## 9. Админка

@@ -14,14 +14,29 @@ Foodgram — сервис для публикации рецептов. Поль
 
 ## Возможности
 
-- Регистрация и авторизация (JWT-токены, Djoser).
+- Регистрация и авторизация (токен-аутентификация DRF, Djoser).
 - Публикация рецептов с тегами, ингредиентами, временем приготовления и фото.
 - Подписки на других пользователей с лентой «Мои подписки».
 - Избранное и список покупок: добавление, удаление, защита от дублей.
-- Скачивание списка покупок со суммарным количеством ингредиентов.
+- Скачивание списка покупок с суммарным количеством ингредиентов.
 - Фильтрация рецептов по тегам, автору, вхождению в избранное и корзину.
 - Быстрый поиск ингредиентов по началу названия.
 - Короткая ссылка на каждый рецепт (`/s/<id>/`).
+
+## Документация
+
+Полный пакет документации — в каталоге [`docs/`](docs/README.md). Он разбит
+по аудиториям:
+
+| Раздел | Для кого | Ссылка |
+|--------|----------|--------|
+| Архитектурный обзор | разработчики, аналитики | [`docs/architecture/overview.md`](docs/architecture/overview.md) |
+| Модель данных (ER) | разработчики, аналитики, DBA | [`docs/architecture/data-model.md`](docs/architecture/data-model.md) |
+| Внутреннее устройство бэкенда | junior-разработчики | [`docs/architecture/backend-internals.md`](docs/architecture/backend-internals.md) |
+| Справочник API | фронтендеры, интеграторы, QA | [`docs/api/api-reference.md`](docs/api/api-reference.md) |
+| Пользовательская инструкция | пользователи, сотрудники | [`docs/user-guide/user-guide.md`](docs/user-guide/user-guide.md) |
+| ADR — журнал решений | команда | [`docs/adr/README.md`](docs/adr/README.md) |
+| Локальный запуск и разработка | разработчики | [`docs/development/local-setup.md`](docs/development/local-setup.md) |
 
 ## Стек
 
@@ -59,7 +74,8 @@ PostgreSQL, Gunicorn.
 | POST    | `/api/users/{id}/subscribe/`  | Подписаться на автора                  |
 
 Полная документация API доступна после запуска:
-`http://127.0.0.1:8000/api/docs/` (Swagger / Redoc).
+`http://127.0.0.1:7000/api/docs/` (ReDoc). Подробный справочник методов — в
+[`docs/api/api-reference.md`](docs/api/api-reference.md).
 
 ## Запуск проекта локально
 
@@ -74,26 +90,40 @@ cd foodgram
 
 2. Создайте файл `.env` в корне проекта (см. шаблон ниже).
 
-3. Поднимите контейнеры:
+3. Поднимите контейнеры. Для сборки из исходников используйте
+   [`infra/docker-compose.yml`](infra/docker-compose.yml):
 
 ```bash
-docker compose -f docker-compose.production.yml up -d
+docker compose -f infra/docker-compose.yml --project-directory . up -d --build
 ```
+
+> Альтернатива — готовые образы из Docker Hub
+> ([`infra/docker-compose.production.yml`](infra/docker-compose.production.yml)):
+> `docker compose -f infra/docker-compose.production.yml up -d`.
 
 4. Выполните миграции и соберите статику:
 
 ```bash
-docker compose -f docker-compose.production.yml exec backend python manage.py migrate
-docker compose -f docker-compose.production.yml exec backend python manage.py collectstatic --noinput
+docker compose -f infra/docker-compose.yml exec backend python manage.py migrate
+docker compose -f infra/docker-compose.yml exec backend python manage.py collectstatic --noinput
 ```
 
-5. При желании загрузите справочники ингредиентов:
+5. Загрузите справочники, демо-рецепты и создайте суперпользователя:
 
 ```bash
-docker compose -f docker-compose.production.yml exec backend python manage.py load_ingredients
+docker compose -f infra/docker-compose.yml exec backend python manage.py load_tags
+docker compose -f infra/docker-compose.yml exec backend python manage.py load_ingredients
+docker compose -f infra/docker-compose.yml exec backend python manage.py load_recipes
+docker compose -f infra/docker-compose.yml exec backend python manage.py createsuperuser
 ```
 
-Проект будет доступен на `http://127.0.0.1:8000/`.
+> `load_recipes` создаёт ~20 демонстрационных рецептов с генерируемыми
+> изображениями (свободны от авторских прав) и демо-пользователя `demo`
+> (пароль `demo12345`) — удобно для тестирования. Команда идемпотентна,
+> а флаг `--clear` пересоздаёт демо-рецепты.
+
+Проект будет доступен на `http://127.0.0.1:7000/` (SPA), API — на
+`http://127.0.0.1:7000/api/`, админка — на `http://127.0.0.1:7000/admin/`.
 
 ### Шаблон .env
 
@@ -101,6 +131,7 @@ docker compose -f docker-compose.production.yml exec backend python manage.py lo
 SECRET_KEY=your-django-secret-key
 DEBUG=false
 ALLOWED_HOSTS=127.0.0.1,localhost,your-domain.com
+CSRF_TRUSTED_ORIGINS=http://127.0.0.1:7000
 POSTGRES_DB=foodgram
 POSTGRES_USER=foodgram_user
 POSTGRES_PASSWORD=change-me
@@ -124,20 +155,21 @@ DB_PORT=5432
 | `TELEGRAM_TOKEN`   | Токен Telegram-бота                 |
 
 - Пуш в ветку `main` запускает пайплайн: тесты → сборка трёх образов →
-  копирование `docker-compose.production.yml` на сервер → перезапуск
-  контейнеров, миграции и сборка статики → сообщение в Telegram.
+  копирование [`infra/docker-compose.production.yml`](infra/docker-compose.production.yml)
+  на сервер → перезапуск контейнеров, миграции и сборка статики → сообщение
+  в Telegram.
 
 ## Запуск тестов
 
 ```bash
 pip install -r backend/requirements.txt
-pytest backend/tests -qq
+pytest tests/ -qq
 ```
 
 Линтер стиля:
 
 ```bash
-flake8 backend/
+python -m flake8 backend/
 ```
 
 ## Автор

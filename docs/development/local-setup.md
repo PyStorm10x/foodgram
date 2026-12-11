@@ -94,10 +94,17 @@ docker compose -f infra/docker-compose.production.yml \
 # 5. Загрузить справочник ингредиентов (data/ingredients.json)
 docker compose -f infra/docker-compose.production.yml \
   exec backend python manage.py load_ingredients
+
+# 6. (опционально) ~20 демо-рецептов для тестирования
+docker compose -f infra/docker-compose.production.yml \
+  exec backend python manage.py load_recipes
 ```
 
-Команды `load_tags` и `load_ingredients` идемпотентны — повторный запуск не
-создаёт дублей.
+Команды `load_tags`, `load_ingredients` и `load_recipes` идемпотентны —
+повторный запуск не создаёт дублей. Команда `load_recipes` генерирует
+изображения через Pillow (свободны от авторских прав) и создаёт
+демо-пользователя `demo` (пароль `demo12345`); флаг `--clear` пересоздаёт
+демо-рецепты.
 
 ## 6. Точки доступа
 
