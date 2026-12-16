@@ -33,7 +33,7 @@ services:
     volumes:
       - static:/app/static
       - media:/app/media
-      - ./data:/data
+      - ../data:/data
     depends_on:
       db:
         condition: service_healthy
