@@ -5,6 +5,13 @@ volumes:
   static:
   media:
 
+networks:
+  foodgram-net:
+    driver: bridge
+  web:
+    external: true
+    name: web
+
 services:
   db:
     image: postgres:13.10
@@ -12,6 +19,13 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql/data
     restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - foodgram-net
 
   backend:
     image: pystorm10x/foodgram_backend
@@ -21,8 +35,11 @@ services:
       - media:/app/media
       - ./data:/data
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     restart: always
+    networks:
+      - foodgram-net
 
   frontend:
     image: pystorm10x/foodgram_frontend
@@ -30,15 +47,28 @@ services:
     volumes:
       - static:/static
     restart: on-failure
+    networks:
+      - foodgram-net
 
   gateway:
     image: pystorm10x/foodgram_gateway
     volumes:
       - static:/static
       - media:/media
-    ports:
-      - 127.0.0.1:7000:80
+    # Порт наружу не смотрим: вход через Traefik.
+    expose:
+      - "80"
     depends_on:
       - backend
       - frontend
     restart: always
+    networks:
+      - foodgram-net
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=web"
+      - "traefik.http.routers.foodgram.rule=Host(`foodgramdev.duckdns.org`)"
+      - "traefik.http.routers.foodgram.entrypoints=websecure"
+      - "traefik.http.routers.foodgram.tls.certresolver=letsencrypt"
+      - "traefik.http.services.foodgram.loadbalancer.server.port=80"
